@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>TMOR</title>
+
+<style>
+body.light {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background-size: 400% 400%;
+    animation: gradientAnimation 15s ease infinite;
+    color:#333;
+}
+
+body.dark {
+    background: linear-gradient(135deg, #1f1f1f 0%, #3a3a3a 100%);
+    background-size: 400% 400%;
+    animation: gradientAnimation 15s ease infinite;
+    color:#f0f0f0;
+}
+body.shadow {
+    background: radial-gradient(circle at top, #400000 0%, #000000 70%);
+    background-size: 200% 200%;
+    animation: gradientAnimation 20s ease infinite;
+    color: #ffcccc;
+}
+body.shadow .container,
+body.shadow .form-box {
+    background: rgba(20, 0, 0, 0.75);
+    color: #ffdddd;
+    box-shadow: 0 0 30px rgba(255, 0, 0, 0.35);
+}
+
+@keyframes gradientAnimation {
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+
+.container, .form-box {
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    width: 350px;
+    margin: 80px auto;
+    padding: 30px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+}
+
+body.light .container, body.light .form-box {
+    background: rgba(255,255,255,0.15);
+    color: #333;
+}
+
+body.dark .container, body.dark .form-box {
+    background: rgba(30,30,30,0.6);
+    color: #f0f0f0;
+}
+
+.form-box { display: none; }
+
+input, select {
+    width:90%;
+    padding:10px;
+    margin:10px 0;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+body.dark input, body.dark select {
+    background: rgba(255,255,255,0.1);
+    color: #f0f0f0;
+}
+
+button {
+    background: linear-gradient(135deg,#667eea,#7540a7);
+    color:white;
+    border:none;
+    padding:12px 20px;
+    margin:10px;
+    border-radius:30px;
+    cursor:pointer;
+    transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 8px 20px rgba(102, 126, 234, 0.5);
+}
+button:active {
+    transform: scale(0.97);
+    box-shadow: 0 4px 10px rgba(102, 126, 234, 0.35);
+}
+
+.logout {
+    background:#ff4d4d;
+    transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+.logout:hover {
+    background: #ff1a1a;
+}
+.logout:hover {
+    background:#ff1a1a;
+    transform: scale(1.05);
+    box-shadow: 0 8px 20px rgba(255, 0, 0, 0.4);
+}
+.logout:active {
+    transform: scale(0.97);
+    box-shadow: 0 4px 10px rgba(255, 0, 0, 0.3);
+}
+
+.menu-grid {
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:15px;
+    margin-top:20px;
+}
+
+.menu-card {
+    background: rgba(255,255,255,0.15);
+    padding:20px;
+    border-radius:15px;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body class="light">
+
+<div class="container" id="mainMenu">
+<h2>Bienvenue dans TMOR</h2>
+<button onclick="openLogin()">Connexion</button>
+<button onclick="openSignup()">Inscription</button>
+</div>
+
+<div id="login" class="form-box">
+<h3>Connexion</h3>
+<input id="loginUsername" placeholder="Nom d'utilisateur">
+<input id="loginPassword" type="password" placeholder="Mot de passe">
+<button onclick="loginUser()">Se connecter</button>
+</div>
+
+<div id="signup" class="form-box">
+<h3>Inscription</h3>
+<input id="username" placeholder="Nom d'utilisateur">
+<input id="email" type="email" placeholder="Adresse email">
+<input id="password" type="password" placeholder="Mot de passe">
+<button onclick="signupUser()">S'inscrire</button>
+</div>
+
+<div id="userMenu" class="container" style="display:none;">
+<h2 id="welcomeText"></h2>
+
+<div class="menu-grid">
+
+<div class="menu-card">
+👤 Profil
+<select onchange="handleProfileAction(this.value); this.selectedIndex=0;">
+    <option value="">-- Profil --</option>
+    <option value="view">Voir profil</option>
+    <option value="edit">Changer de pseudo</option>
+    <option value="password">Changer mot de passe</option>
+</select>
+<button class="logout" onclick="deleteAccount()">Supprimer le compte</button>
+</div>
+
+<div class="menu-card">
+⚙️ Paramètres
+<select id="modeSelect" onchange="changeMode(this.value)">
+<option value="light">Light</option>
+<option value="dark">Dark</option>
+<option value="shadow">Shadow</option>
+</select>
+</div>
+
+<div class="menu-card">📊 Dashboard</div>
+
+<div class="menu-card" onclick="openMessages()">
+💬 Messages
+</div>
+
+<button class="logout" onclick="logout()">Déconnexion</button>
+</div>
+</div>
+
+<div id="editProfile" class="form-box">
+<h3>Éditer le profil</h3>
+<input id="editUsername">
+<button onclick="saveProfile()">Enregistrer</button>
+<button class="logout" onclick="cancelEdit()">Annuler</button>
+</div>
+
+<div id="changePassword" class="form-box">
+<h3>Changer le mot de passe</h3>
+
+<input id="oldPassword" type="password" placeholder="Ancien mot de passe">
+<input id="newPassword" type="password" placeholder="Nouveau mot de passe">
+
+<button onclick="savePassword()">Enregistrer</button>
+<button class="logout" onclick="cancelPassword()">Annuler</button>
+</div>
+
+<div id="viewProfile" class="form-box">
+<h3>Mon profil</h3>
+
+<p><strong>Pseudo :</strong> <span id="profileUsername"></span></p>
+<p><strong>Email :</strong> <span id="profileEmail"></span></p>
+<p><strong>Mot de passe :</strong> ********</p>
+
+<button onclick="closeProfile()">Fermer</button>
+</div>
+
+<div id="messagesBox" class="form-box">
+<h3>Messagerie</h3>
+
+<input id="msgTo" placeholder="Pseudo du destinataire">
+<textarea id="msgText" placeholder="Ton message..." style="width:90%; height:80px;"></textarea>
+
+<button onclick="sendMessage()">Envoyer</button>
+<button class="logout" onclick="closeMessages()">Fermer</button>
+
+<hr>
+
+<h4>Boîte de réception</h4>
+<div id="inboxMessages"></div>
+</div>
+
+<script>
+const mainMenu = document.getElementById("mainMenu");
+const loginBox = document.getElementById("login");
+const signupBox = document.getElementById("signup");
+const userMenu = document.getElementById("userMenu");
+const welcomeText = document.getElementById("welcomeText");
+
+let usersDB = JSON.parse(localStorage.getItem("usersDB")) || [];
+let messagesDB = JSON.parse(localStorage.getItem("messagesDB")) || [];
+let currentUser = localStorage.getItem("currentUser");
+let savedMode = localStorage.getItem("mode") || "light";
+
+document.body.className = savedMode;
+document.getElementById("modeSelect").value = savedMode;
+
+if(currentUser) showUserMenu(currentUser);
+
+function openLogin(){ loginBox.style.display="block"; signupBox.style.display="none"; }
+function openSignup(){ signupBox.style.display="block"; loginBox.style.display="none"; }
+
+function signupUser(){
+    const username = document.getElementById("username").value.trim();
+    const email = document.getElementById("email").value.trim();
+const password = document.getElementById("password").value;
+
+usersDB.push({ username, email, password });
+    localStorage.setItem("usersDB",JSON.stringify(usersDB));
+    localStorage.setItem("currentUser",username);
+    currentUser = username;
+    showUserMenu(username);
+}
+
+function loginUser(){
+    const username = document.getElementById("loginUsername").value.trim();
+    const password = document.getElementById("loginPassword").value;
+
+    const user = usersDB.find(
+        u => u.username === username && u.password === password
+    );
+
+    if(!user){
+        alert("❌ Identifiants incorrects");
+        return;
+    }
+
+    localStorage.setItem("currentUser", username);
+    currentUser = username;
+    showUserMenu(username);
+}
+
+function showUserMenu(username){
+    welcomeText.textContent="Bienvenue "+username+" 👨‍💻";
+    mainMenu.style.display="none";
+    loginBox.style.display="none";
+    signupBox.style.display="none";
+    userMenu.style.display="block";
+}
+
+function logout(){
+    localStorage.removeItem("currentUser");
+    userMenu.style.display="none";
+    mainMenu.style.display="block";
+}
+
+function changeMode(mode){
+    document.body.className = mode;
+    localStorage.setItem("mode",mode);
+}
+
+function deleteAccount(){
+    usersDB = usersDB.filter(u=>u.username!==currentUser);
+    localStorage.setItem("usersDB",JSON.stringify(usersDB));
+    logout();
+}
+
+function handleProfileAction(action){
+    if(action === "view"){
+        openProfile();
+    }
+
+    if(action === "edit"){
+        userMenu.style.display="none";
+        document.getElementById("editProfile").style.display="block";
+    }
+
+    if(action === "password"){
+        userMenu.style.display="none";
+        document.getElementById("changePassword").style.display="block";
+    }
+}
+
+function saveProfile(){
+    const newUsername = document.getElementById("editUsername").value.trim();
+    if(!newUsername) return;
+
+    const user = usersDB.find(u=>u.username===currentUser);
+    user.username = newUsername;
+
+    localStorage.setItem("usersDB",JSON.stringify(usersDB));
+    localStorage.setItem("currentUser",newUsername);
+    currentUser = newUsername;
+
+    document.getElementById("editProfile").style.display="none";
+    showUserMenu(newUsername);
+}
+
+function cancelEdit(){
+    document.getElementById("editProfile").style.display="none";
+    userMenu.style.display="block";
+}
+
+function savePassword(){
+    const oldPwd = document.getElementById("oldPassword").value;
+    const newPwd = document.getElementById("newPassword").value;
+
+    if(!oldPwd || !newPwd){
+        alert("❌ Champs manquants");
+        return;
+    }
+
+    const user = usersDB.find(u => u.username === currentUser);
+    if(!user) return;
+
+    if(user.password !== oldPwd){
+        alert("❌ Ancien mot de passe incorrect");
+        return;
+    }
+
+    user.password = newPwd;
+    localStorage.setItem("usersDB", JSON.stringify(usersDB));
+
+    document.getElementById("changePassword").style.display = "none";
+    showUserMenu(currentUser);
+
+    alert("✅ Mot de passe modifié");
+}
+
+function cancelPassword(){
+    document.getElementById("changePassword").style.display = "none";
+    userMenu.style.display = "block";
+}
+
+function openProfile(){
+    const user = usersDB.find(u => u.username === currentUser);
+    if(!user) return;
+
+    document.getElementById("profileUsername").textContent = user.username;
+    document.getElementById("profileEmail").textContent = user.email || "Non renseigné";
+
+    userMenu.style.display = "none";
+    document.getElementById("viewProfile").style.display = "block";
+}
+
+function closeProfile(){
+    document.getElementById("viewProfile").style.display = "none";
+    userMenu.style.display = "block";
+}
+
+function openMessages(){
+    userMenu.style.display = "none";
+    document.getElementById("messagesBox").style.display = "block";
+    loadInbox();
+}
+
+function loadInbox(){
+    const inbox = document.getElementById("inboxMessages");
+    inbox.innerHTML = "";
+
+    const myMessages = messagesDB.filter(m => m.to === currentUser);
+
+    if(myMessages.length === 0){
+        inbox.innerHTML = "<p>Aucun message</p>";
+        return;
+    }
+
+    myMessages.reverse().forEach(m => {
+        inbox.innerHTML += `
+            <div style="margin-bottom:10px; padding:10px; border-radius:10px; background:rgba(255,255,255,0.15)">
+                <strong>De :</strong> ${m.from}<br>
+                <small>${m.date}</small>
+                <p>${m.text}</p>
+            </div>
+        `;
+    });
+}
+
+function sendMessage(){
+    const to = document.getElementById("msgTo").value.trim();
+    const text = document.getElementById("msgText").value.trim();
+
+    if(!to || !text){
+        alert("❌ Champs manquants");
+        return;
+    }
+
+    if(!usersDB.some(u => u.username === to)){
+        alert("❌ Utilisateur introuvable");
+        return;
+    }
+
+    messagesDB.push({
+        from: currentUser,
+        to: to,
+        text: text,
+        date: new Date().toLocaleString()
+    });
+
+    localStorage.setItem("messagesDB", JSON.stringify(messagesDB));
+
+    document.getElementById("msgText").value = "";
+    alert("✅ Message envoyé");
+}
+
+function closeMessages(){
+    document.getElementById("messagesBox").style.display = "none";
+    userMenu.style.display = "block";
+}
+
+</script>
+
+</body>
+</html>
